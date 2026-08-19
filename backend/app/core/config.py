@@ -1,0 +1,24 @@
+from pydantic_settings import BaseSettings
+from typing import List, Union
+import json
+
+class Settings(BaseSettings):
+    DATABASE_URL: str = "sqlite:///./sumac_sonqo.db"
+    SECRET_KEY: str = "supersecretkeyreplaceinproduction1234567890!"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
+    CORS_ORIGINS: Union[str, List[str]] = "http://localhost:5173,http://127.0.0.1:5173"
+    ENVIRONMENT: str = "development"
+
+    @property
+    def cors_origins_list(self) -> List[str]:
+        if isinstance(self.CORS_ORIGINS, list):
+            return self.CORS_ORIGINS
+        if not self.CORS_ORIGINS:
+            return []
+        return [origin.strip() for origin in self.CORS_ORIGINS.split(",")]
+
+    class Config:
+        env_file = ".env"
+        case_sensitive = True
+
+settings = Settings()
