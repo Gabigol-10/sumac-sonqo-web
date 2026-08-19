@@ -1,5 +1,14 @@
+"""
+⚠️ ESTE SCRIPT BORRA TODOS LOS DATOS EXISTENTES. NUNCA EJECUTAR CONTRA LA BASE DE DATOS DE PRODUCCIÓN.
+========================================================================================================
+Este archivo está destinado EXCLUSIVAMENTE para entornos de desarrollo local ('development').
+Eliminará todas las tablas y repoblará la base de datos con el escenario de prueba de la Fase 3.
+========================================================================================================
+"""
+
 import sys
 from datetime import date, time, datetime
+from app.core.config import settings
 from app.database.database import SessionLocal, Base, engine
 from app.models.user import User
 from app.models.encounter import Encounter
@@ -11,7 +20,29 @@ from app.models.post import Post, Comment
 from app.core.security import get_password_hash
 
 def seed_db():
-    print("==================================================")
+    # ----------------------------------------------------
+    # 0. PROTECCIÓN DE SEGURIDAD CONTRA PRODUCCIÓN
+    # ----------------------------------------------------
+    env = getattr(settings, "ENVIRONMENT", "").lower()
+    if env != "development":
+        print("================================================================================")
+        print("[ERROR DE SEGURIDAD CRÍTICO] Ejecución abortada.")
+        print(f"El entorno configurado es '{settings.ENVIRONMENT}', pero este script SOLO puede ejecutarse en 'development'.")
+        print("No se ha modificado ni eliminado ningún dato de la base de datos.")
+        print("================================================================================")
+        sys.exit(1)
+
+    # Confirmación interactiva (permite bandera --yes o -y para scripts no interactivos)
+    if "--yes" not in sys.argv and "-y" not in sys.argv:
+        print("================================================================================")
+        print("⚠️  ADVERTENCIA: Este script ELIMINARÁ y REGENERARÁ TODAS las tablas y datos locales.")
+        print("================================================================================")
+        confirm = input("Escribe 'CONFIRMAR' para proceder: ").strip()
+        if confirm != "CONFIRMAR":
+            print("Operación cancelada por el usuario. No se realizaron cambios.")
+            sys.exit(0)
+
+    print("\n==================================================")
     print(">>> INICIANDO POBLAMIENTO DE BASE DE DATOS (FASE 3)")
     print("==================================================")
     
