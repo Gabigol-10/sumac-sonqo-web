@@ -176,7 +176,8 @@ def run_tests():
     # Probar filtro por status
     r = gabriel_session.get(f"{BASE_URL}/users/me/activities?status=COMPLETED")
     assert r.status_code == 200
-    assert len(r.json()) == 0, "No debería haber actividades completadas."
+    completed_activities = r.json()
+    assert all(a["status"] == "COMPLETED" for a in completed_activities), "Todas las actividades devueltas deben tener estado COMPLETED."
     print("[OK] Filtro por status funciona.")
     
     # 5. Actualizar estado por participante asignado (Gabriel)
