@@ -19,13 +19,15 @@ export default function SurveysPage() {
       const data = await getActiveSurveys();
       setSurveys(data);
       
-      // Cargar resultados de encuestas ya votadas
+      // Intentar cargar resultados de cada encuesta
+      // (el backend devolverá 403 si no ha votado, lo cual es esperado)
       for (const survey of data) {
-        if (survey.user_has_voted) {
-          try {
-            const resultsData = await getSurveyResults(survey.id);
-            setResults(prev => ({ ...prev, [survey.id]: resultsData }));
-          } catch (error) {
+        try {
+          const resultsData = await getSurveyResults(survey.id);
+          setResults(prev => ({ ...prev, [survey.id]: resultsData }));
+        } catch (error) {
+          // Si es 403, significa que no ha votado aún - esto es normal
+          if (error.response?.status !== 403) {
             console.error(`Error cargando resultados de encuesta ${survey.id}:`, error);
           }
         }
