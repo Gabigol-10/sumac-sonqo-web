@@ -8,7 +8,7 @@ from app.models.survey import Survey, SurveyResponse
 from app.models.user import User
 from app.schemas.survey import (
     SurveyCreate, SurveyResponse as SurveySchemaResponse,
-    SurveyVote, SurveyVoteResponse, SurveyResults, SurveyStatusUpdate
+    SurveyVote, SurveyVoteResponse, SurveyResults, SurveyStatusUpdate, SurveyBase
 )
 from app.dependencies.auth import get_current_user, get_current_active_admin
 
@@ -143,6 +143,79 @@ def get_survey_results(
         is_active=survey.is_active,
         results=results_map
     )
+
+@router.put("/{survey_id}", response_model=SurveySchemaResponse)
+def update_survey(
+    survey_id: int,
+    survey_in: SurveyBase,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_admin)
+):
+    """
+    Actualizar una encuesta (solo si NO tiene votos)
+    """
+    survey = db.query(Survey).filter(Survey.id == survey_id).first()
+    if not survey:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Encuesta no encontrada"
+        )
+    
+    # Verificar si tiene votos
+    votes_count = db.query(SurveyResponse).filter(
+        SurveyResponse.survey_id == survey_id
+    ).count()
+    
+    if votes_count > 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No se puede editar una encuesta que ya tiene votos"
+        )
+    
+    # Validar opciones
+    if not survey_in.options or len(survey_in.options) < 2:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="La encuesta debe tener al menos 2 opciones"
+        )
+    
+    # Actualizar
+    survey.question = survey_in.question
+    survey.options = survey_in.options
+    db.commit()
+    db.refresh(survey)
+    return survey
+
+@router.delete("/{survey_id}", status_code=status.HTTP_200_OK)
+def delete_survey(
+    survey_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_admin)
+):
+    """
+    Eliminar una encuesta (solo si NO tiene votos)
+    """
+    survey = db.query(Survey).filter(Survey.id == survey_id).first()
+    if not survey:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Encuesta no encontrada"
+        )
+    
+    # Verificar si tiene votos
+    votes_count = db.query(SurveyResponse).filter(
+        SurveyResponse.survey_id == survey_id
+    ).count()
+    
+    if votes_count > 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No se puede eliminar una encuesta que ya tiene votos"
+        )
+    
+    db.delete(survey)
+    db.commit()
+    return {"message": "Encuesta eliminada exitosamente"}
 
 @router.put("/admin/{survey_id}/status", response_model=SurveySchemaResponse)
 def update_survey_status(

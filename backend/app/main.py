@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.database.database import Base, engine
-from app.routers import auth, users, encounters, activities, attendance, reflections, surveys, posts
+from app.routers import auth, users, encounters, activities, attendance, reflections, surveys, posts, admin
 
 # Bind/create tables
 Base.metadata.create_all(bind=engine)
@@ -32,6 +32,7 @@ app.include_router(attendance.router, prefix="/api")
 app.include_router(reflections.router, prefix="/api")
 app.include_router(surveys.router, prefix="/api")
 app.include_router(posts.router, prefix="/api")
+app.include_router(admin.router, prefix="/api")
 
 @app.get("/")
 def read_root():
