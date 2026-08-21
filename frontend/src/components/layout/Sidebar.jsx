@@ -17,15 +17,14 @@ const participantLinks = [
 ];
 
 const adminLinks = [
-  { to: '/dashboard',          icon: <LayoutDashboard size={18} />, label: 'Dashboard'     },
+  { to: '/admin/dashboard',    icon: <LayoutDashboard size={18} />, label: 'Dashboard'     },
+  { to: '/admin/usuarios',     icon: <Users size={18} />,           label: 'Usuarios'      },
   { to: '/admin/encuentros',   icon: <Calendar size={18} />,        label: 'Encuentros'    },
   { to: '/admin/actividades',  icon: <ClipboardList size={18} />,   label: 'Actividades'   },
-  { to: '/admin/participantes',icon: <Users size={18} />,           label: 'Participantes' },
   { to: '/admin/asistencia',   icon: <CheckSquare size={18} />,     label: 'Asistencia'    },
-  { to: '/admin/encuestas',    icon: <BarChart2 size={18} />,       label: 'Encuestas'     },
   { to: '/admin/reflexiones',  icon: <BookOpen size={18} />,        label: 'Reflexiones'   },
+  { to: '/admin/encuestas',    icon: <BarChart2 size={18} />,       label: 'Encuestas'     },
   { to: '/admin/comunidad',    icon: <MessageSquare size={18} />,   label: 'Comunidad'     },
-  { to: '/admin/avisos',       icon: <Bell size={18} />,            label: 'Avisos'        },
   { to: '/perfil',             icon: <User size={18} />,            label: 'Perfil'        },
 ];
 

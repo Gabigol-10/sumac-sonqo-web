@@ -4,9 +4,15 @@ import axiosClient from './axiosClient';
  * Servicios para el módulo de Encuestas
  */
 
-// Obtener encuestas activas
+// Obtener todas las encuestas (para admin)
+export const getSurveys = async () => {
+  const response = await axiosClient.get('/surveys');
+  return response.data;
+};
+
+// Obtener encuestas activas (el backend ya filtra por is_active para PARTICIPANT)
 export const getActiveSurveys = async () => {
-  const response = await axiosClient.get('/surveys/active');
+  const response = await axiosClient.get('/surveys');
   return response.data;
 };
 

@@ -18,6 +18,16 @@ import CommunityPage       from './pages/community/CommunityPage';
 import NotFoundPage        from './pages/errors/NotFoundPage';
 import UnauthorizedPage    from './pages/errors/UnauthorizedPage';
 
+// Admin pages
+import AdminDashboard from './pages/admin/AdminDashboard';
+import AdminUsersPage from './pages/admin/AdminUsersPage';
+import AdminEncountersPage from './pages/admin/AdminEncountersPage';
+import AdminActivitiesPage from './pages/admin/AdminActivitiesPage';
+import AdminAttendancePage from './pages/admin/AdminAttendancePage';
+import AdminReflectionsPage from './pages/admin/AdminReflectionsPage';
+import AdminSurveysPage from './pages/admin/AdminSurveysPage';
+import AdminCommunityPage from './pages/admin/AdminCommunityPage';
+
 // Route guards
 import PrivateRoute from './components/routes/PrivateRoute';
 import AdminRoute   from './components/routes/AdminRoute';
@@ -136,14 +146,83 @@ export default function App() {
         }
       />
 
-      {/* ─── Ruta Admin de Prueba ─────────────────────────── */}
-      {/* (El panel completo de admin se construye en Fase 6)  */}
+      {/* ─── Rutas Admin (solo ADMIN) ────────────────────── */}
       <Route
-        path="/admin"
+        path="/admin/dashboard"
         element={
           <AdminRoute>
             <MainLayout>
-              <DashboardPage />
+              <AdminDashboard />
+            </MainLayout>
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/usuarios"
+        element={
+          <AdminRoute>
+            <MainLayout>
+              <AdminUsersPage />
+            </MainLayout>
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/encuentros"
+        element={
+          <AdminRoute>
+            <MainLayout>
+              <AdminEncountersPage />
+            </MainLayout>
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/actividades"
+        element={
+          <AdminRoute>
+            <MainLayout>
+              <AdminActivitiesPage />
+            </MainLayout>
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/asistencia"
+        element={
+          <AdminRoute>
+            <MainLayout>
+              <AdminAttendancePage />
+            </MainLayout>
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/reflexiones"
+        element={
+          <AdminRoute>
+            <MainLayout>
+              <AdminReflectionsPage />
+            </MainLayout>
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/encuestas"
+        element={
+          <AdminRoute>
+            <MainLayout>
+              <AdminSurveysPage />
+            </MainLayout>
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/comunidad"
+        element={
+          <AdminRoute>
+            <MainLayout>
+              <AdminCommunityPage />
             </MainLayout>
           </AdminRoute>
         }

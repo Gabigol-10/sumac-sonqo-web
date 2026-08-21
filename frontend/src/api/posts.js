@@ -17,8 +17,8 @@ export const getPinnedPosts = async () => {
 };
 
 // Crear un post
-export const createPost = async (content) => {
-  const response = await axiosClient.post('/posts', { content });
+export const createPost = async (postData) => {
+  const response = await axiosClient.post('/posts', postData);
   return response.data;
 };
 

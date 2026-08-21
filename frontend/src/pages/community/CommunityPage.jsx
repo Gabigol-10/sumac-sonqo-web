@@ -39,7 +39,7 @@ export default function CommunityPage() {
 
     try {
       setSubmitting(true);
-      await createPost(newPostContent);
+      await createPost({ content: newPostContent });
       setNewPostContent('');
       setMessage({ type: 'success', text: 'Publicación creada exitosamente' });
       await loadPosts();
