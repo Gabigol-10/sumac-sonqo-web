@@ -5,7 +5,7 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap');
 
-/* ─── Variables de Diseño ──────────────────────────────────── */
+/* ─── Variables de Diseño (Tema Claro) ──────────────────────────────────── */
 :root {
   /* Paleta principal */
   --color-primary:       #C0392B;
@@ -34,10 +34,13 @@
   /* Estados */
   --color-success:       #27AE60;
   --color-success-soft:  #E8F8F0;
+  --color-success-light: #4ECB71;
   --color-warning:       #F39C12;
   --color-warning-soft:  #FEF9E7;
+  --color-warning-light: #F5B041;
   --color-error:         #E74C3C;
   --color-error-soft:    #FDECEA;
+  --color-error-light:   #EC7063;
   --color-info:          #2980B9;
   --color-info-soft:     #EBF5FB;
 
@@ -90,8 +93,54 @@
 
   /* Layout */
   --navbar-height:   64px;
-  --sidebar-width:   260px;
-  --bottom-nav-height: 68px;
+}
+
+/* ─── Tema Oscuro ──────────────────────────────────── */
+[data-theme="dark"] {
+  /* Paleta principal (mantener colores cálidos) */
+  --color-primary:       #E74C3C;
+  --color-primary-dark:  #C0392B;
+  --color-primary-light: #EC7063;
+  --color-primary-soft:  rgba(231, 76, 60, 0.15);
+
+  /* Acentos */
+  --color-accent:        #F39C12;
+  --color-accent-light:  #F5B041;
+  --color-accent-soft:   rgba(243, 156, 18, 0.15);
+
+  /* Fondos y superficies */
+  --color-bg:            #0F1419;
+  --color-surface:       #1A1F2E;
+  --color-surface-hover: #252B3B;
+  --color-border:        #2D3748;
+  --color-border-light:  #374151;
+
+  /* Texto */
+  --color-text:          #F7FAFC;
+  --color-text-muted:    #A0AEC0;
+  --color-text-light:    #718096;
+  --color-text-on-primary: #FFFFFF;
+
+  /* Estados */
+  --color-success:       #4ECB71;
+  --color-success-soft:  rgba(78, 203, 113, 0.15);
+  --color-success-light: #6FD889;
+  --color-warning:       #F5B041;
+  --color-warning-soft:  rgba(245, 176, 65, 0.15);
+  --color-warning-light: #F8C471;
+  --color-error:         #EC7063;
+  --color-error-soft:    rgba(236, 112, 99, 0.15);
+  --color-error-light:   #F1948A;
+  --color-info:          #5DADE2;
+  --color-info-soft:     rgba(93, 173, 226, 0.15);
+
+  /* Sombras ajustadas para tema oscuro */
+  --shadow-sm:  0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2);
+  --shadow-md:  0 4px 12px rgba(0,0,0,0.4), 0 2px 6px rgba(0,0,0,0.3);
+  --shadow-lg:  0 10px 30px rgba(0,0,0,0.5), 0 4px 12px rgba(0,0,0,0.4);
+  --shadow-xl:  0 20px 50px rgba(0,0,0,0.6);
+  --shadow-primary: 0 4px 16px rgba(231, 76, 60, 0.4);
+  --shadow-card: 0 2px 8px rgba(0,0,0,0.4);
 }
 
 /* ─── Reset y Base ─────────────────────────────────────────── */
@@ -116,6 +165,7 @@ body {
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 #root {

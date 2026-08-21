@@ -194,9 +194,6 @@ export default function DashboardPage() {
               ? 'Accede a la gestión completa desde el menú lateral. Puedes administrar encuentros, actividades, participantes y más.'
               : 'Explora el menú para ver encuentros, gestionar tus actividades, escribir reflexiones, responder encuestas y participar en la comunidad.'}
           </p>
-          <div className="alert alert-info" style={{ marginTop: 'var(--space-4)' }}>
-            <span>✨ Fase 5 activada: Dashboard con datos reales funcionando</span>
-          </div>
         </div>
       </div>
     </>
