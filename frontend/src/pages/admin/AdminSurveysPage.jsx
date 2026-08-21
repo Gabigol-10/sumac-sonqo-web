@@ -1,14 +1,17 @@
 import { useState, useEffect } from 'react';
-import { BarChart2, Eye, EyeOff, Trash2 } from 'lucide-react';
+import { Plus, BarChart2, Eye, EyeOff, Trash2, Edit } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import SurveyForm from '../../components/admin/SurveyForm';
 import { getSurveys } from '../../api/surveys';
-import { updateSurveyStatus, deleteSurvey } from '../../api/admin';
+import { createSurvey, updateSurvey, updateSurveyStatus, deleteSurvey } from '../../api/admin';
 
 export default function AdminSurveysPage() {
   const navigate = useNavigate();
   const [surveys, setSurveys] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [editingSurvey, setEditingSurvey] = useState(null);
 
   useEffect(() => {
     loadSurveys();
@@ -24,6 +27,35 @@ export default function AdminSurveysPage() {
       alert('Error al cargar encuestas');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleCreate = () => {
+    setEditingSurvey(null);
+    setShowForm(true);
+  };
+
+  const handleEdit = (survey) => {
+    setEditingSurvey(survey);
+    setShowForm(true);
+  };
+
+  const handleSave = async (formData) => {
+    try {
+      if (editingSurvey) {
+        await updateSurvey(editingSurvey.id, formData);
+        alert('Encuesta actualizada exitosamente');
+      } else {
+        await createSurvey(formData);
+        alert('Encuesta creada exitosamente');
+      }
+      setShowForm(false);
+      setEditingSurvey(null);
+      loadSurveys();
+    } catch (error) {
+      console.error('Error guardando encuesta:', error);
+      const message = error.response?.data?.detail || 'Error al guardar la encuesta';
+      alert(message);
     }
   };
 
@@ -70,8 +102,14 @@ export default function AdminSurveysPage() {
   return (
     <>
       <div className="page-header">
-        <h1 className="page-title">📊 Gestión de Encuestas</h1>
-        <p className="page-subtitle">Administra las encuestas y sus estados</p>
+        <div>
+          <h1 className="page-title">📊 Gestión de Encuestas</h1>
+          <p className="page-subtitle">Administra las encuestas y sus estados</p>
+        </div>
+        <button onClick={handleCreate} className="btn btn-primary">
+          <Plus size={20} />
+          Crear Encuesta
+        </button>
       </div>
 
       <div className="stat-grid" style={{ marginBottom: 'var(--space-6)' }}>
@@ -129,6 +167,13 @@ export default function AdminSurveysPage() {
                       Resultados
                     </button>
                     <button
+                      onClick={() => handleEdit(survey)}
+                      className="btn btn-secondary"
+                      title="Editar"
+                    >
+                      <Edit size={16} />
+                    </button>
+                    <button
                       onClick={() => handleToggleStatus(survey.id, survey.is_active)}
                       className="btn btn-secondary"
                       title={survey.is_active ? 'Desactivar' : 'Activar'}
@@ -149,6 +194,18 @@ export default function AdminSurveysPage() {
           ))
         )}
       </div>
+
+      {/* Modal de formulario */}
+      {showForm && (
+        <SurveyForm
+          survey={editingSurvey}
+          onSave={handleSave}
+          onCancel={() => {
+            setShowForm(false);
+            setEditingSurvey(null);
+          }}
+        />
+      )}
     </>
   );
 }
