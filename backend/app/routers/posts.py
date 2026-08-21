@@ -5,18 +5,22 @@ from typing import List
 from app.database.database import get_db
 from app.models.post import Post, Comment
 from app.models.user import User
-from app.schemas.post import PostCreate, PostResponse, CommentCreate, CommentResponse
-from app.dependencies.auth import get_current_user
+from app.schemas.post import PostCreate, PostResponse, CommentCreate, CommentResponse, PostPinUpdate
+from app.dependencies.auth import get_current_user, get_current_active_admin
 
 router = APIRouter(prefix="/posts", tags=["Community / Posts"])
 
 @router.get("", response_model=List[PostResponse])
 def get_posts(
+    pinned: bool = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    # Retrieve all posts, ordered by creation date descending
-    posts = db.query(Post).order_by(Post.created_at.desc()).all()
+    # Retrieve all posts or only pinned posts, ordered by creation date descending
+    query = db.query(Post)
+    if pinned is not None:
+        query = query.filter(Post.is_pinned == pinned)
+    posts = query.order_by(Post.created_at.desc()).all()
     return posts
 
 @router.post("", response_model=PostResponse, status_code=status.HTTP_201_CREATED)
@@ -57,6 +61,28 @@ def delete_post(
     db.delete(post)
     db.commit()
     return {"message": "Publicación eliminada exitosamente"}
+
+@router.put("/{post_id}/pin", response_model=PostResponse)
+def pin_post(
+    post_id: int,
+    pin_update: PostPinUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_admin)
+):
+    """
+    Solo ADMIN puede destacar/des-destacar posts como avisos.
+    """
+    post = db.query(Post).filter(Post.id == post_id).first()
+    if not post:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Publicación no encontrada"
+        )
+    
+    post.is_pinned = pin_update.is_pinned
+    db.commit()
+    db.refresh(post)
+    return post
 
 @router.post("/{post_id}/comments", response_model=CommentResponse, status_code=status.HTTP_201_CREATED)
 def create_comment(

@@ -26,3 +26,7 @@ class UserResponse(UserBase):
 
 class UserRoleUpdate(BaseModel):
     role: str = Field(..., description="ADMIN or PARTICIPANT")
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str

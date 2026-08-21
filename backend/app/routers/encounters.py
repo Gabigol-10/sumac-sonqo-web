@@ -34,9 +34,33 @@ def get_encounters(
     current_user: User = Depends(get_current_user)
 ):
     if current_user.role == "ADMIN":
-        return db.query(Encounter).all()
+        encounters = db.query(Encounter).all()
     else:
-        return db.query(Encounter).filter(Encounter.is_published == True).all()
+        encounters = db.query(Encounter).filter(Encounter.is_published == True).all()
+    
+    # Agregar información de asistencia del usuario actual
+    result = []
+    for encounter in encounters:
+        my_attendance = db.query(Attendance).filter(
+            Attendance.encounter_id == encounter.id,
+            Attendance.user_id == current_user.id
+        ).first()
+        
+        encounter_dict = {
+            "id": encounter.id,
+            "title": encounter.title,
+            "theme": encounter.theme,
+            "description": encounter.description,
+            "date": encounter.date,
+            "time": encounter.time,
+            "location": encounter.location,
+            "is_published": encounter.is_published,
+            "created_at": encounter.created_at,
+            "my_attendance": my_attendance
+        }
+        result.append(encounter_dict)
+    
+    return result
 
 @router.post("", response_model=EncounterResponse, status_code=status.HTTP_201_CREATED)
 def create_encounter(
@@ -80,8 +104,25 @@ def get_encounter_by_id(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Encuentro no encontrado"
         )
-        
-    return encounter
+    
+    # Agregar información de asistencia del usuario actual
+    my_attendance = db.query(Attendance).filter(
+        Attendance.encounter_id == encounter.id,
+        Attendance.user_id == current_user.id
+    ).first()
+    
+    return {
+        "id": encounter.id,
+        "title": encounter.title,
+        "theme": encounter.theme,
+        "description": encounter.description,
+        "date": encounter.date,
+        "time": encounter.time,
+        "location": encounter.location,
+        "is_published": encounter.is_published,
+        "created_at": encounter.created_at,
+        "my_attendance": my_attendance
+    }
 
 @router.put("/{encounter_id}", response_model=EncounterResponse)
 def update_encounter(

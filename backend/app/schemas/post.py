@@ -28,9 +28,13 @@ class PostCreate(PostBase):
 class PostResponse(PostBase):
     id: int
     user_id: int
+    is_pinned: bool
     created_at: datetime
     user: Optional[UserResponse] = None
     comments: List[CommentResponse] = []
 
     class Config:
         from_attributes = True
+
+class PostPinUpdate(BaseModel):
+    is_pinned: bool

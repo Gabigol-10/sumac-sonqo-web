@@ -1,0 +1,160 @@
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { useAuth } from './context/AuthContext';
+
+// Auth pages (públicas)
+import LoginPage    from './pages/auth/LoginPage';
+import RegisterPage from './pages/auth/RegisterPage';
+
+// Protected pages
+import DashboardPage       from './pages/dashboard/DashboardPage';
+import ProfilePage         from './pages/profile/ProfilePage';
+import EncountersPage      from './pages/encounters/EncountersPage';
+import EncounterDetailPage from './pages/encounters/EncounterDetailPage';
+import MyActivitiesPage    from './pages/activities/MyActivitiesPage';
+import AttendancePage      from './pages/attendance/AttendancePage';
+import ReflectionsPage     from './pages/reflections/ReflectionsPage';
+import SurveysPage         from './pages/surveys/SurveysPage';
+import CommunityPage       from './pages/community/CommunityPage';
+import NotFoundPage        from './pages/errors/NotFoundPage';
+import UnauthorizedPage    from './pages/errors/UnauthorizedPage';
+
+// Route guards
+import PrivateRoute from './components/routes/PrivateRoute';
+import AdminRoute   from './components/routes/AdminRoute';
+
+// Layout
+import MainLayout from './components/layout/MainLayout';
+
+export default function App() {
+  const { user, loading } = useAuth();
+
+  // Pantalla de carga global mientras se verifica la cookie inicial
+  if (loading) {
+    return (
+      <div className="loading-screen">
+        <span className="loading-screen-heart">❤️</span>
+        <p className="loading-screen-text">Cargando Sumac Sonqo...</p>
+      </div>
+    );
+  }
+
+  return (
+    <Routes>
+      {/* ─── Rutas Públicas ─────────────────────────────────── */}
+      <Route path="/login"    element={!user ? <LoginPage />    : <Navigate to="/dashboard" replace />} />
+      <Route path="/registro" element={!user ? <RegisterPage /> : <Navigate to="/dashboard" replace />} />
+
+      {/* ─── Rutas Privadas (sesión requerida) ──────────────── */}
+      <Route
+        path="/dashboard"
+        element={
+          <PrivateRoute>
+            <MainLayout>
+              <DashboardPage />
+            </MainLayout>
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/perfil"
+        element={
+          <PrivateRoute>
+            <MainLayout>
+              <ProfilePage />
+            </MainLayout>
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/encuentros"
+        element={
+          <PrivateRoute>
+            <MainLayout>
+              <EncountersPage />
+            </MainLayout>
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/encuentros/:id"
+        element={
+          <PrivateRoute>
+            <MainLayout>
+              <EncounterDetailPage />
+            </MainLayout>
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/actividades"
+        element={
+          <PrivateRoute>
+            <MainLayout>
+              <MyActivitiesPage />
+            </MainLayout>
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/asistencia"
+        element={
+          <PrivateRoute>
+            <MainLayout>
+              <AttendancePage />
+            </MainLayout>
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/reflexiones"
+        element={
+          <PrivateRoute>
+            <MainLayout>
+              <ReflectionsPage />
+            </MainLayout>
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/encuestas"
+        element={
+          <PrivateRoute>
+            <MainLayout>
+              <SurveysPage />
+            </MainLayout>
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/comunidad"
+        element={
+          <PrivateRoute>
+            <MainLayout>
+              <CommunityPage />
+            </MainLayout>
+          </PrivateRoute>
+        }
+      />
+
+      {/* ─── Ruta Admin de Prueba ─────────────────────────── */}
+      {/* (El panel completo de admin se construye en Fase 6)  */}
+      <Route
+        path="/admin"
+        element={
+          <AdminRoute>
+            <MainLayout>
+              <DashboardPage />
+            </MainLayout>
+          </AdminRoute>
+        }
+      />
+
+      {/* ─── Errores ────────────────────────────────────────── */}
+      <Route path="/unauthorized" element={<UnauthorizedPage />} />
+
+      {/* ─── Redirecciones por defecto ───────────────────────  */}
+      <Route path="/" element={<Navigate to={user ? '/dashboard' : '/login'} replace />} />
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  );
+}

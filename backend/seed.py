@@ -301,16 +301,31 @@ def seed_db():
         print("\n8. Creando publicaciones y comentarios en la comunidad...")
         post1 = Post(
             user_id=users["gabriel@sumacsonqo.org"].id,
-            content="¡Hermanos! Muy agradecido con todos por la entrega y alegría en el último encuentro. ¡Sigamos con el corazón encendido! ❤️"
+            content="¡Hermanos! Muy agradecido con todos por la entrega y alegría en el último encuentro. ¡Sigamos con el corazón encendido! ❤️",
+            is_pinned=False
         )
         post2 = Post(
             user_id=users["lucia@sumacsonqo.org"].id,
-            content="Aviso para los integrantes del coro: este viernes a las 6:30 PM repasaremos los cantos para la misa comunitaria."
+            content="Aviso para los integrantes del coro: este viernes a las 6:30 PM repasaremos los cantos para la misa comunitaria.",
+            is_pinned=False
         )
-        db.add_all([post1, post2])
+        # Crear un post destacado (aviso oficial) por un admin
+        post_pinned = Post(
+            user_id=users["admin1@sumacsonqo.org"].id,
+            content="📢 AVISO IMPORTANTE: El próximo encuentro será el 12 de septiembre a las 4:00 PM en la Capilla Principal. ¡Los esperamos con el corazón abierto! ❤️",
+            is_pinned=True
+        )
+        db.add_all([post1, post2, post_pinned])
         db.commit()
         db.refresh(post1)
         db.refresh(post2)
+        db.refresh(post_pinned)
+
+        db.add_all([post1, post2, post_pinned])
+        db.commit()
+        db.refresh(post1)
+        db.refresh(post2)
+        db.refresh(post_pinned)
 
         # Comentarios distribuidos
         comments = [
@@ -342,7 +357,7 @@ def seed_db():
         ]
         db.add_all(comments)
         db.commit()
-        print("   [OK] 2 publicaciones y 5 comentarios creados.")
+        print("   [OK] 3 publicaciones (1 destacada como aviso) y 5 comentarios creados.")
 
         print("\n==================================================")
         print(">>> SEED COMPLETADO EXITOSAMENTE (FASE 3 LISTA)")

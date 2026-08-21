@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field
 from datetime import date, time, datetime
 from typing import Optional
+from app.schemas.attendance import AttendanceResponse
 
 class EncounterBase(BaseModel):
     title: str = Field(..., max_length=100)
@@ -26,6 +27,7 @@ class EncounterUpdate(BaseModel):
 class EncounterResponse(EncounterBase):
     id: int
     created_at: datetime
+    my_attendance: Optional[AttendanceResponse] = None
 
     class Config:
         from_attributes = True

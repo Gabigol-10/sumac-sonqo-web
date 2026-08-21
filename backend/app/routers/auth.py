@@ -6,7 +6,7 @@ from app.database.database import get_db
 from app.core.security import get_password_hash, verify_password, create_access_token
 from app.core.config import settings
 from app.models.user import User
-from app.schemas.user import UserCreate, UserResponse, UserUpdate
+from app.schemas.user import UserCreate, UserResponse, UserUpdate, UserLogin
 from app.dependencies.auth import get_current_user
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -35,7 +35,7 @@ def register(user_in: UserCreate, db: Session = Depends(get_db)):
     return new_user
 
 @router.post("/login")
-def login(response: Response, user_in: UserCreate, db: Session = Depends(get_db)):
+def login(response: Response, user_in: UserLogin, db: Session = Depends(get_db)):
     # Authenticate user
     user = db.query(User).filter(User.email == user_in.email).first()
     if not user or not verify_password(user_in.password, user.hashed_password):
