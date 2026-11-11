@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Users, UserCheck, UserX, Shield, User as UserIcon, AlertCircle } from 'lucide-react';
+import { Users, UserCheck, UserX, Shield, User as UserIcon } from 'lucide-react';
 import { SkeletonList } from '../../components/common/Skeleton';
+import EmptyState from '../../components/common/EmptyState';
 import RoleBadge from '../../components/common/RoleBadge';
 import { getAllUsers, updateUserRole, updateUserStatus } from '../../api/admin';
 
@@ -138,88 +139,98 @@ export default function AdminUsersPage() {
         </button>
       </div>
 
-      {/* Lista de usuarios */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-        {filteredUsers.length === 0 ? (
-          <div className="card">
-            <div className="card-body" style={{ textAlign: 'center', padding: 'var(--space-12)' }}>
-              <AlertCircle size={48} style={{ color: 'var(--color-text-light)', margin: '0 auto var(--space-4)' }} />
-              <p style={{ color: 'var(--color-text-muted)' }}>No hay usuarios en esta categoría</p>
-            </div>
-          </div>
-        ) : (
-          filteredUsers.map(user => (
-            <div key={user.id} className="card">
-              <div className="card-body">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-4)', flexWrap: 'wrap' }}>
-                  <div style={{ flex: 1, minWidth: '200px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', marginBottom: 'var(--space-2)' }}>
-                      <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: 'var(--text-lg)', fontWeight: 700, margin: 0 }}>
-                        {user.first_name} {user.last_name}
-                      </h3>
-                      <RoleBadge role={user.role} />
-                      {!user.is_active && (
-                        <span style={{
-                          padding: '4px var(--space-2)',
-                          borderRadius: 'var(--radius-full)',
-                          background: 'var(--color-error-light)',
-                          color: 'var(--color-error)',
-                          fontSize: 'var(--text-xs)',
-                          fontWeight: 600
-                        }}>
-                          INACTIVO
-                        </span>
-                      )}
+      {/* Tabla de registrados */}
+      {filteredUsers.length === 0 ? (
+        <EmptyState
+          title="No hay usuarios en esta categoría"
+          message="Prueba con otro filtro para ver el resto de los miembros registrados."
+        />
+      ) : (
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th scope="col">Miembro</th>
+                <th scope="col">Correo</th>
+                <th scope="col">Rol</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Registrado</th>
+                <th scope="col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredUsers.map(user => (
+                <tr key={user.id} className={!user.is_active ? 'is-inactive' : undefined}>
+                  <td>
+                    <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700 }}>
+                      {user.first_name} {user.last_name}
+                    </span>
+                  </td>
+                  <td style={{ color: 'var(--color-text-muted)' }}>{user.email}</td>
+                  <td><RoleBadge role={user.role} /></td>
+                  <td>
+                    {user.is_active ? (
+                      <span style={{
+                        padding: '4px var(--space-2)',
+                        borderRadius: 'var(--radius-full)',
+                        background: 'var(--color-success-soft)',
+                        color: 'var(--color-success)',
+                        fontSize: 'var(--text-xs)',
+                        fontWeight: 600,
+                        whiteSpace: 'nowrap'
+                      }}>
+                        Activo
+                      </span>
+                    ) : (
+                      <span style={{
+                        padding: '4px var(--space-2)',
+                        borderRadius: 'var(--radius-full)',
+                        background: 'var(--color-error-light)',
+                        color: 'var(--color-error)',
+                        fontSize: 'var(--text-xs)',
+                        fontWeight: 600,
+                        whiteSpace: 'nowrap'
+                      }}>
+                        Inactivo
+                      </span>
+                    )}
+                  </td>
+                  <td style={{ color: 'var(--color-text-muted)', whiteSpace: 'nowrap' }}>
+                    {new Date(user.created_at).toLocaleDateString('es-ES', { year: 'numeric', month: 'short', day: 'numeric' })}
+                  </td>
+                  <td>
+                    <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+                      <button
+                        onClick={() => handlePromoteUser(user.id, user.role)}
+                        className="btn btn-secondary"
+                        style={{ fontSize: 'var(--text-xs)', minHeight: 36 }}
+                        disabled={!user.is_active}
+                      >
+                        {user.role === 'ADMIN' ? (
+                          <><UserIcon size={14} /> Degradar</>
+                        ) : (
+                          <><Shield size={14} /> Hacer Admin</>
+                        )}
+                      </button>
+                      <button
+                        onClick={() => handleToggleStatus(user.id, user.is_active)}
+                        className={`btn ${user.is_active ? 'btn-error' : 'btn-success'}`}
+                        style={{ fontSize: 'var(--text-xs)', minHeight: 36 }}
+                      >
+                        {user.is_active ? (
+                          <><UserX size={14} /> Desactivar</>
+                        ) : (
+                          <><UserCheck size={14} /> Activar</>
+                        )}
+                      </button>
                     </div>
-                    <p style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)', margin: 0 }}>
-                      {user.email}
-                    </p>
-                    <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-light)', marginTop: 'var(--space-1)' }}>
-                      Registrado: {new Date(user.created_at).toLocaleDateString('es-ES')}
-                    </p>
-                  </div>
-
-                  <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-                    <button
-                      onClick={() => handlePromoteUser(user.id, user.role)}
-                      className="btn btn-secondary"
-                      disabled={!user.is_active}
-                    >
-                      {user.role === 'ADMIN' ? (
-                        <>
-                          <UserIcon size={16} />
-                          Degradar a Participante
-                        </>
-                      ) : (
-                        <>
-                          <Shield size={16} />
-                          Promover a Admin
-                        </>
-                      )}
-                    </button>
-                    <button
-                      onClick={() => handleToggleStatus(user.id, user.is_active)}
-                      className={`btn ${user.is_active ? 'btn-error' : 'btn-success'}`}
-                    >
-                      {user.is_active ? (
-                        <>
-                          <UserX size={16} />
-                          Desactivar
-                        </>
-                      ) : (
-                        <>
-                          <UserCheck size={16} />
-                          Activar
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </>
   );
 }

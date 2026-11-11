@@ -11,6 +11,9 @@ class Settings(BaseSettings):
     # "lax" para desarrollo y dominios del mismo sitio; "none" si frontend y
     # backend viven en dominios distintos (ej. vercel.app + onrender.com)
     COOKIE_SAMESITE: str = "lax"
+    # Código secreto para poder registrarse con rol ADMIN desde /auth/register.
+    # Solo los coordinadores actuales deben conocerlo y compartirlo de forma segura.
+    ADMIN_REGISTRATION_CODE: str = "SUMAC-CORAZON-2026"
 
     @property
     def cors_origins_list(self) -> List[str]:

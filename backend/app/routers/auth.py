@@ -20,14 +20,24 @@ def register(user_in: UserCreate, db: Session = Depends(get_db)):
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="El correo electrónico ya está registrado"
         )
-    
+
+    # Rol solicitado: ADMIN solo con el código secreto de coordinadores
+    role = "PARTICIPANT"
+    if user_in.role == "ADMIN":
+        if not user_in.admin_code or user_in.admin_code != settings.ADMIN_REGISTRATION_CODE:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="El código de coordinador no es válido. Regístrate como participante o solicita el código a un administrador."
+            )
+        role = "ADMIN"
+
     hashed_password = get_password_hash(user_in.password)
     new_user = User(
         first_name=user_in.first_name,
         last_name=user_in.last_name,
         email=user_in.email,
         hashed_password=hashed_password,
-        role="PARTICIPANT" # Default role
+        role=role
     )
     db.add(new_user)
     db.commit()

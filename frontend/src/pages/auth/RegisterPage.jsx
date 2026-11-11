@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { User, Mail, Lock, Eye, EyeOff, AlertCircle, Heart, Sparkles } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
+import { User, Mail, Lock, Eye, EyeOff, AlertCircle, Heart, Sparkles, Shield, KeyRound } from 'lucide-react';
+import { motion, useReducedMotion, AnimatePresence } from 'motion/react';
 import { useAuth } from '../../context/AuthContext';
 import OrganicBackground from '../../components/common/OrganicBackground';
 import AndeanHeart from '../../components/common/AndeanHeart';
@@ -15,6 +15,8 @@ export default function RegisterPage() {
   const [error, setError]   = useState('');
   const [loading, setLoading] = useState(false);
   const [showPass, setShowPass] = useState(false);
+  const [isCoordinator, setIsCoordinator] = useState(false);
+  const [adminCode, setAdminCode] = useState('');
 
   const prefersReducedMotion = useReducedMotion();
 
@@ -39,10 +41,19 @@ export default function RegisterPage() {
       setError('La contraseña debe tener al menos 6 caracteres.');
       return;
     }
+    if (isCoordinator && !adminCode.trim()) {
+      setError('Ingresa el código de coordinador para crear una cuenta de administrador.');
+      return;
+    }
 
     setLoading(true);
     try {
-      await register({ first_name, last_name, email, password });
+      const payload = { first_name, last_name, email, password };
+      if (isCoordinator) {
+        payload.role = 'ADMIN';
+        payload.admin_code = adminCode.trim();
+      }
+      await register(payload);
       // AuthContext redirige a /login con state { registered: true }
     } catch (err) {
       const msg = err.response?.data?.detail ?? 'Error al registrarse. El correo puede estar en uso.';
@@ -205,6 +216,53 @@ export default function RegisterPage() {
                 <span className="form-error">Las contraseñas no coinciden</span>
               )}
             </div>
+
+            {/* ¿Eres coordinador/a? */}
+            <div className="form-group">
+              <label className="checkbox-row" htmlFor="isCoordinator">
+                <input
+                  id="isCoordinator"
+                  type="checkbox"
+                  checked={isCoordinator}
+                  onChange={(e) => { setIsCoordinator(e.target.checked); if (error) setError(''); }}
+                  disabled={loading}
+                />
+                <span className="checkbox-row-text">
+                  <Shield size={16} aria-hidden="true" />
+                  Soy coordinador/a del grupo (rol administrador)
+                </span>
+              </label>
+            </div>
+
+            <AnimatePresence initial={false}>
+              {isCoordinator && (
+                <motion.div
+                  initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={prefersReducedMotion ? { opacity: 0, height: 0 } : { opacity: 0, height: 0 }}
+                  transition={{ duration: 0.25, ease: 'easeOut' }}
+                  style={{ overflow: 'hidden' }}
+                >
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="adminCode">Código de coordinador</label>
+                    <div style={{ position: 'relative' }}>
+                      <KeyRound size={18} className="input-icon" aria-hidden="true" />
+                      <input
+                        id="adminCode" name="adminCode" type="password"
+                        autoComplete="off" placeholder="Código compartido por la capilla"
+                        className="form-input input-with-icon"
+                        style={{ paddingLeft: '38px' }}
+                        value={adminCode} onChange={(e) => { setAdminCode(e.target.value); if (error) setError(''); }}
+                        disabled={loading}
+                      />
+                    </div>
+                    <span className="form-help">
+                      Solo con un código válido se crea la cuenta como administrador.
+                    </span>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <motion.button
               type="submit"
