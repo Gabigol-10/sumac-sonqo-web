@@ -1,12 +1,14 @@
 import { useAuth } from '../../context/AuthContext';
-import { useState, useEffect } from 'react';
-import { Calendar, ClipboardList, BarChart2, Bell, CheckCircle, Clock, AlertCircle } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Calendar, BarChart2, Bell, CheckCircle, Clock, AlertCircle } from 'lucide-react';
 import RoleBadge from '../../components/common/RoleBadge';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { getEncounters } from '../../api/encounters';
 import { getMyActivities } from '../../api/activities';
 import { getActiveSurveys } from '../../api/surveys';
 import { getPinnedPosts } from '../../api/posts';
+import { slideDown, staggerChildren, scaleUp, scrollReveal } from '../../utils/gsap';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 export default function DashboardPage() {
   const { user, isAdmin } = useAuth();
@@ -16,6 +18,14 @@ export default function DashboardPage() {
   const [activities, setActivities] = useState([]);
   const [surveys, setSurveys] = useState([]);
   const [announcements, setAnnouncements] = useState([]);
+
+  // Refs para animaciones
+  const headerRef = useRef(null);
+  const statsRef = useRef(null);
+  const encounterRef = useRef(null);
+  const contentRef = useRef(null);
+
+  const prefersReducedMotion = useReducedMotion();
 
   const hour = new Date().getHours();
   const greeting =
@@ -58,6 +68,51 @@ export default function DashboardPage() {
     }
   };
 
+  // Animaciones de entrada después de cargar datos
+  useEffect(() => {
+    if (!loading && !prefersReducedMotion) {
+      // Header con slide down
+      if (headerRef.current) {
+        slideDown(headerRef.current, { duration: 0.5, distance: 20 });
+      }
+
+      // Stats con stagger
+      if (statsRef.current) {
+        staggerChildren(statsRef.current, { 
+          duration: 0.5, 
+          stagger: 0.1,
+          delay: 0.2 
+        });
+      }
+
+      // Encuentro con scale up
+      if (encounterRef.current) {
+        scaleUp(encounterRef.current, { 
+          duration: 0.6,
+          delay: 0.4,
+          from: 0.95 
+        });
+      }
+
+      // Contenido con stagger
+      if (contentRef.current) {
+        // Stagger children for initial appearance
+        staggerChildren(contentRef.current, {
+          duration: 0.5,
+          stagger: 0.15,
+          delay: 0.5,
+          selector: '> .card, > .stat-grid'
+        });
+
+        // Apply scrollReveal to each card for scroll-triggered reveal
+        const cards = contentRef.current.querySelectorAll('.card');
+        cards.forEach(card => {
+          scrollReveal(card, { distance: 30, duration: 0.5, start: 'top 90%' });
+        });
+      }
+    }
+  }, [loading, prefersReducedMotion]);
+
   if (loading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
@@ -69,7 +124,7 @@ export default function DashboardPage() {
   return (
     <>
       {/* Encabezado personalizado */}
-      <div className="page-header">
+      <div className="page-header" ref={headerRef}>
         <h1 className="page-title">
           {greeting}, {user?.first_name} ❤️
         </h1>
@@ -87,7 +142,7 @@ export default function DashboardPage() {
 
       {/* Próximo Encuentro */}
       {nextEncounter && (
-        <div className="card" style={{ marginBottom: 'var(--space-6)', background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))', color: 'white', border: 'none' }}>
+        <div className="card" style={{ marginBottom: 'var(--space-6)', background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))', color: 'white', border: 'none' }} ref={encounterRef}>
           <div className="card-body">
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', marginBottom: 'var(--space-3)' }}>
               <Calendar size={24} />
@@ -110,7 +165,7 @@ export default function DashboardPage() {
 
       {/* Resumen de Actividades (solo participantes) */}
       {!isAdmin && (
-        <div className="stat-grid" style={{ marginBottom: 'var(--space-6)' }}>
+        <div className="stat-grid" style={{ marginBottom: 'var(--space-6)' }} ref={statsRef}>
           <div className="stat-card">
             <div className="stat-number">{activities.filter(a => a.status === 'PENDING').length}</div>
             <div className="stat-label">Pendientes</div>
@@ -130,6 +185,7 @@ export default function DashboardPage() {
       )}
 
       {/* Encuestas Pendientes */}
+      <div ref={contentRef}>
       {surveys.length > 0 && (
         <div className="card" style={{ marginBottom: 'var(--space-6)' }}>
           <div className="card-header">
@@ -195,6 +251,7 @@ export default function DashboardPage() {
               : 'Explora el menú para ver encuentros, gestionar tus actividades, escribir reflexiones, responder encuestas y participar en la comunidad.'}
           </p>
         </div>
+      </div>
       </div>
     </>
   );

@@ -1,13 +1,19 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Calendar, MapPin, Clock, ArrowRight } from 'lucide-react';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { getEncounters } from '../../api/encounters';
+import { slideDown, staggerChildren } from '../../utils/gsap';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 export default function EncountersPage() {
   const navigate = useNavigate();
   const [encounters, setEncounters] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  const headerRef = useRef(null);
+  const listRef = useRef(null);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     loadEncounters();
@@ -24,6 +30,23 @@ export default function EncountersPage() {
     }
   };
 
+  // Animaciones después de cargar
+  useEffect(() => {
+    if (!loading && !prefersReducedMotion) {
+      if (headerRef.current) {
+        slideDown(headerRef.current, { duration: 0.5 });
+      }
+      if (listRef.current && encounters.length > 0) {
+        staggerChildren(listRef.current, { 
+          duration: 0.5, 
+          stagger: 0.1,
+          delay: 0.3,
+          selector: '> .card'
+        });
+      }
+    }
+  }, [loading, encounters.length, prefersReducedMotion]);
+
   const isPastEncounter = (date) => {
     return new Date(date) < new Date();
   };
@@ -38,7 +61,7 @@ export default function EncountersPage() {
 
   return (
     <>
-      <div className="page-header">
+      <div className="page-header" ref={headerRef}>
         <h1 className="page-title">📅 Encuentros</h1>
         <p className="page-subtitle">Conoce los próximos encuentros de nuestra comunidad</p>
       </div>
@@ -51,7 +74,7 @@ export default function EncountersPage() {
           </div>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }} ref={listRef}>
           {encounters.map(encounter => (
             <div 
               key={encounter.id} 

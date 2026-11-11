@@ -1,0 +1,122 @@
+/* ============================================================
+   ANIMACIONES ADICIONALES PARA GSAP
+   Keyframes y utilidades complementarias
+   ============================================================ */
+
+/* Mejoras para animaciones suaves */
+.will-change-transform {
+  will-change: transform;
+}
+
+.will-change-opacity {
+  will-change: opacity;
+}
+
+/* Utilidades para GSAP */
+.gsap-fade-target {
+  opacity: 0;
+}
+
+.gsap-slide-target {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+/* Ripple effect container */
+.ripple-container {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Animación de gradiente de fondo para auth pages */
+@keyframes gradientShift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.animated-gradient-bg {
+  background: linear-gradient(
+    145deg,
+    var(--color-bg) 0%,
+    var(--color-surface) 25%,
+    var(--color-bg) 50%,
+    var(--color-surface) 75%,
+    var(--color-bg) 100%
+  );
+  background-size: 200% 200%;
+  animation: gradientShift 15s ease infinite;
+}
+
+/* Glow effect para inputs en focus */
+.input-glow {
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+  transition: box-shadow var(--transition-fast);
+}
+
+/* Loading dots animation */
+@keyframes loadingDots {
+  0%, 20% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+}
+
+.loading-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: loadingDots 1.4s infinite;
+}
+
+.loading-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.loading-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* Check animation para success */
+@keyframes checkDraw {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.check-animated {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: checkDraw 0.6s ease-out forwards;
+}
+
+/* Respeto por prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  
+  .animated-gradient-bg {
+    animation: none;
+  }
+}

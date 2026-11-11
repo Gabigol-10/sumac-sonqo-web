@@ -1,7 +1,14 @@
-import { useState } from 'react';
+import { slideUp, fadeIn, bounce, shake, rotate } from '../../utils/gsap';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useRef, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Mail, Lock, Eye, EyeOff, AlertCircle, CheckCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+
+// Logo versiones para modo claro/oscuro
+import chapelLogoLight from '../../assets/chapel_logo_light.jpg';
+import chapelLogoDark from '../../assets/chapel_logo_dark.jpg';
+import { useTheme } from '../../hooks/useTheme';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -15,9 +22,55 @@ export default function LoginPage() {
   // Mensaje de bienvenida post-registro
   const justRegistered = location.state?.registered;
 
+  // Refs para animaciones
+  const cardRef = useRef(null);
+  const logoRef = useRef(null);
+  const formRef = useRef(null);
+  const errorRef = useRef(null);
+  const successRef = useRef(null);
+  const toggleRef = useRef(null);
+
+  const prefersReducedMotion = useReducedMotion();
+  const { theme } = useTheme();
+
+  // Animación de entrada
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+
+    // Animar card
+    slideUp(cardRef.current, { duration: 0.6, distance: 40 });
+    
+    // Animar logo con delay
+    bounce(logoRef.current, { delay: 0.3 });
+
+    // Animar formulario
+    fadeIn(formRef.current, { delay: 0.4, duration: 0.5 });
+  }, [prefersReducedMotion]);
+
+  // Animar errores
+  useEffect(() => {
+    if (error && errorRef.current && !prefersReducedMotion) {
+      shake(errorRef.current);
+    }
+  }, [error, prefersReducedMotion]);
+
+  // Animar mensaje de éxito post-registro
+  useEffect(() => {
+    if (justRegistered && successRef.current && !prefersReducedMotion) {
+      slideUp(successRef.current, { duration: 0.4 });
+    }
+  }, [justRegistered, prefersReducedMotion]);
+
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
     if (error) setError('');
+  };
+
+  const handleTogglePassword = () => {
+    setShowPass(!showPass);
+    if (!prefersReducedMotion && toggleRef.current) {
+      rotate(toggleRef.current, { degrees: 180, duration: 0.3 });
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -38,33 +91,39 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
+    <div className="auth-page animated-gradient-bg">
+      <div className="auth-card" ref={cardRef}>
         {/* Logo */}
-        <div className="auth-logo">
-          <span className="auth-logo-icon">❤️</span>
+        <div className="auth-logo" style={{ marginBottom: 'var(--space-6)' }} ref={logoRef}>
+          <img
+            src={theme === 'dark' ? chapelLogoDark : chapelLogoLight}
+            alt="Sumac Sonqo - Nuestra Señora de la Solidaridad"
+            className="login-logo"
+          />
           <h1 className="auth-logo-title">Sumac Sonqo</h1>
           <p className="auth-logo-subtitle">Bienvenido de nuevo a la comunidad</p>
         </div>
 
         {/* Banner post-registro */}
         {justRegistered && (
-          <div className="alert alert-success" style={{ marginBottom: 'var(--space-5)' }}>
+          <div className="alert alert-success" style={{ marginBottom: 'var(--space-5)' }} ref={successRef}>
             <CheckCircle size={18} />
             <span>¡Registro exitoso! Ahora inicia sesión para unirte a la comunidad.</span>
           </div>
         )}
 
+
+
         {/* Error */}
         {error && (
-          <div className="alert alert-error" style={{ marginBottom: 'var(--space-5)' }}>
+          <div className="alert alert-error" style={{ marginBottom: 'var(--space-5)' }} ref={errorRef}>
             <AlertCircle size={18} />
             <span>{error}</span>
           </div>
         )}
 
         {/* Formulario */}
-        <form className="auth-form" onSubmit={handleSubmit} noValidate>
+        <form className="auth-form" onSubmit={handleSubmit} noValidate ref={formRef}>
           <div className="form-group">
             <label className="form-label" htmlFor="email">Correo electrónico</label>
             <div style={{ position: 'relative' }}>
@@ -102,9 +161,10 @@ export default function LoginPage() {
               />
               <button
                 type="button"
-                onClick={() => setShowPass(!showPass)}
-                style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--color-text-light)', padding: '4px' }}
+                onClick={handleTogglePassword}
+                style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--color-text-light)', padding: '4px', cursor: 'pointer' }}
                 aria-label={showPass ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                ref={toggleRef}
               >
                 {showPass ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>

@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { BarChart2, CheckCircle, AlertCircle } from 'lucide-react';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { getActiveSurveys, voteSurvey, getSurveyResults } from '../../api/surveys';
+import { slideDown, staggerChildren } from '../../utils/gsap';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 export default function SurveysPage() {
   const [surveys, setSurveys] = useState([]);
@@ -9,6 +11,10 @@ export default function SurveysPage() {
   const [loading, setLoading] = useState(true);
   const [voting, setVoting] = useState(null);
   const [message, setMessage] = useState(null);
+
+  const headerRef = useRef(null);
+  const listRef = useRef(null);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     loadSurveys();
@@ -39,6 +45,23 @@ export default function SurveysPage() {
     }
   };
 
+  // Animaciones después de cargar
+  useEffect(() => {
+    if (!loading && !prefersReducedMotion) {
+      if (headerRef.current) {
+        slideDown(headerRef.current, { duration: 0.5 });
+      }
+      if (listRef.current && surveys.length > 0) {
+        staggerChildren(listRef.current, { 
+          duration: 0.5, 
+          stagger: 0.12,
+          delay: 0.3,
+          selector: '> .card'
+        });
+      }
+    }
+  }, [loading, surveys.length, prefersReducedMotion]);
+
   const handleVote = async (surveyId, option) => {
     try {
       setVoting(surveyId);
@@ -63,7 +86,7 @@ export default function SurveysPage() {
 
   return (
     <>
-      <div className="page-header">
+      <div className="page-header" ref={headerRef}>
         <h1 className="page-title">📊 Encuestas</h1>
         <p className="page-subtitle">Participa en las encuestas activas de la comunidad</p>
       </div>
@@ -83,7 +106,7 @@ export default function SurveysPage() {
           </div>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }} ref={listRef}>
           {surveys.map(survey => (
             <div key={survey.id} className="card">
               <div className="card-header">

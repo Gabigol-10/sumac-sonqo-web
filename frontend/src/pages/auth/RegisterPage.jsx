@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { User, Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { slideUp, fadeIn, shake, bounce, rotate } from '../../utils/gsap';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -13,9 +15,41 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [showPass, setShowPass] = useState(false);
 
+  // Refs para animaciones
+  const cardRef = useRef(null);
+  const logoRef = useRef(null);
+  const formRef = useRef(null);
+  const errorRef = useRef(null);
+  const toggleRef = useRef(null);
+
+  const prefersReducedMotion = useReducedMotion();
+
+  // Animación de entrada
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+
+    slideUp(cardRef.current, { duration: 0.6, distance: 40 });
+    bounce(logoRef.current, { delay: 0.3 });
+    fadeIn(formRef.current, { delay: 0.4, duration: 0.5 });
+  }, [prefersReducedMotion]);
+
+  // Animar errores
+  useEffect(() => {
+    if (error && errorRef.current && !prefersReducedMotion) {
+      shake(errorRef.current);
+    }
+  }, [error, prefersReducedMotion]);
+
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
     if (error) setError('');
+  };
+
+  const handleTogglePassword = () => {
+    setShowPass(!showPass);
+    if (!prefersReducedMotion && toggleRef.current) {
+      rotate(toggleRef.current, { degrees: 180, duration: 0.3 });
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -48,25 +82,25 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
+    <div className="auth-page animated-gradient-bg">
+      <div className="auth-card" ref={cardRef}>
         {/* Logo */}
         <div className="auth-logo">
-          <span className="auth-logo-icon">❤️</span>
+          <span className="auth-logo-icon" ref={logoRef}>❤️</span>
           <h1 className="auth-logo-title">Únete a Sumac Sonqo</h1>
           <p className="auth-logo-subtitle">Crea tu cuenta para participar en la comunidad</p>
         </div>
 
         {/* Error */}
         {error && (
-          <div className="alert alert-error" style={{ marginBottom: 'var(--space-5)' }}>
+          <div className="alert alert-error" style={{ marginBottom: 'var(--space-5)' }} ref={errorRef}>
             <AlertCircle size={18} />
             <span>{error}</span>
           </div>
         )}
 
         {/* Formulario */}
-        <form className="auth-form" onSubmit={handleSubmit} noValidate>
+        <form className="auth-form" onSubmit={handleSubmit} noValidate ref={formRef}>
           {/* Nombre y Apellido en columnas */}
           <div className="auth-form-row two-cols">
             <div className="form-group">
@@ -119,9 +153,10 @@ export default function RegisterPage() {
               />
               <button
                 type="button"
-                onClick={() => setShowPass(!showPass)}
-                style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--color-text-light)', padding: '4px' }}
+                onClick={handleTogglePassword}
+                style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--color-text-light)', padding: '4px', cursor: 'pointer' }}
                 aria-label={showPass ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                ref={toggleRef}
               >
                 {showPass ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
