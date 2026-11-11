@@ -1,9 +1,10 @@
 import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard, Calendar, ClipboardList, CheckSquare,
-  BookOpen, BarChart2, Users, MessageSquare, Bell, User, Settings
+  BookOpen, BarChart2, Users, MessageSquare, User
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import AndeanHeart from '../common/AndeanHeart';
 
 const participantLinks = [
   { to: '/dashboard',   icon: <LayoutDashboard size={18} />, label: 'Inicio'       },
@@ -20,12 +21,12 @@ const adminLinks = [
   { to: '/admin/dashboard',    icon: <LayoutDashboard size={18} />, label: 'Dashboard'     },
   { to: '/admin/usuarios',     icon: <Users size={18} />,           label: 'Usuarios'      },
   { to: '/admin/encuentros',   icon: <Calendar size={18} />,        label: 'Encuentros'    },
-  { to: '/admin/actividades',  icon: <ClipboardList size={18} />,   label: 'Actividades'   },
+  { to: '/admin/actividades',  icon: <ClipboardList size={18} />,  label: 'Actividades'   },
   { to: '/admin/asistencia',   icon: <CheckSquare size={18} />,     label: 'Asistencia'    },
   { to: '/admin/reflexiones',  icon: <BookOpen size={18} />,        label: 'Reflexiones'   },
-  { to: '/admin/encuestas',    icon: <BarChart2 size={18} />,       label: 'Encuestas'     },
+  { to: '/admin/encuestas',    icon: <BarChart2 size={18} />,      label: 'Encuestas'     },
   { to: '/admin/comunidad',    icon: <MessageSquare size={18} />,   label: 'Comunidad'     },
-  { to: '/perfil',             icon: <User size={18} />,            label: 'Perfil'        },
+  { to: '/perfil',             icon: <User size={18} />,           label: 'Perfil'        },
 ];
 
 export default function Sidebar() {
@@ -35,8 +36,12 @@ export default function Sidebar() {
 
   return (
     <aside className="sidebar">
+      <div className="sidebar-brand">
+        <AndeanHeart size={28} variant="duotone" />
+        <span>Sumac Sonqo</span>
+      </div>
       <p className="sidebar-section-label">{sectionLabel}</p>
-      <nav>
+      <nav style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
         {links.map(({ to, icon, label }) => (
           <NavLink
             key={to}

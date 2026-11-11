@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Plus, Calendar, Edit, Trash2, Eye, EyeOff, CheckSquare } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import LoadingSpinner from '../../components/common/LoadingSpinner';
+import { SkeletonList } from '../../components/common/Skeleton';
 import EncounterForm from '../../components/admin/EncounterForm';
 import { getEncounters } from '../../api/encounters';
 import { createEncounter, updateEncounter, deleteEncounter } from '../../api/admin';
@@ -106,11 +106,7 @@ export default function AdminEncountersPage() {
   };
 
   if (loading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
-        <LoadingSpinner />
-      </div>
-    );
+    return <SkeletonList rows={5} />;
   }
 
   return (

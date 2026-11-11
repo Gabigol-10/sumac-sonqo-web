@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Calendar, CheckCircle, XCircle, Clock, ArrowRight } from 'lucide-react';
-import LoadingSpinner from '../../components/common/LoadingSpinner';
+import { SkeletonList } from '../../components/common/Skeleton';
 import { getEncounters } from '../../api/encounters';
 
 export default function AttendancePage() {
@@ -44,11 +44,7 @@ export default function AttendancePage() {
   const isPast = (date) => new Date(date) < new Date();
 
   if (loading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
-        <LoadingSpinner />
-      </div>
-    );
+    return <SkeletonList rows={5} />;
   }
 
   const upcomingEncounters = encounters.filter(e => !isPast(e.date));

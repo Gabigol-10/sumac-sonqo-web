@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { MessageSquare, Send, Trash2, Pin, User as UserIcon, CheckCircle, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import LoadingSpinner from '../../components/common/LoadingSpinner';
+import { SkeletonList } from '../../components/common/Skeleton';
 import { getPosts, getPinnedPosts, createPost, deletePost, createComment, deleteComment } from '../../api/posts';
 
 export default function CommunityPage() {
@@ -102,11 +102,7 @@ export default function CommunityPage() {
   };
 
   if (loading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
-        <LoadingSpinner />
-      </div>
-    );
+    return <SkeletonList rows={5} />;
   }
 
   const renderPost = (post, isPinned = false) => (

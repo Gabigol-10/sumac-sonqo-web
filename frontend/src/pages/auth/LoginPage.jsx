@@ -1,14 +1,21 @@
-import { slideUp, fadeIn, bounce, shake, rotate } from '../../utils/gsap';
-import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { useRef, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Mail, Lock, Eye, EyeOff, AlertCircle, CheckCircle } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, AlertCircle, CheckCircle, Calendar, Users, MessageCircle } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useAuth } from '../../context/AuthContext';
+import AndeanHeart from '../../components/common/AndeanHeart';
+import OrganicBackground from '../../components/common/OrganicBackground';
 
 // Logo versiones para modo claro/oscuro
 import chapelLogoLight from '../../assets/chapel_logo_light.jpg';
 import chapelLogoDark from '../../assets/chapel_logo_dark.jpg';
 import { useTheme } from '../../hooks/useTheme';
+
+const brandFeatures = [
+  { icon: <Calendar size={16} />, text: 'Confirma tu asistencia a los encuentros' },
+  { icon: <Users size={16} />, text: 'Participa en actividades y encuestas' },
+  { icon: <MessageCircle size={16} />, text: 'Comparte reflexiones con la comunidad' },
+];
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -22,55 +29,12 @@ export default function LoginPage() {
   // Mensaje de bienvenida post-registro
   const justRegistered = location.state?.registered;
 
-  // Refs para animaciones
-  const cardRef = useRef(null);
-  const logoRef = useRef(null);
-  const formRef = useRef(null);
-  const errorRef = useRef(null);
-  const successRef = useRef(null);
-  const toggleRef = useRef(null);
-
   const prefersReducedMotion = useReducedMotion();
   const { theme } = useTheme();
-
-  // Animación de entrada
-  useEffect(() => {
-    if (prefersReducedMotion) return;
-
-    // Animar card
-    slideUp(cardRef.current, { duration: 0.6, distance: 40 });
-    
-    // Animar logo con delay
-    bounce(logoRef.current, { delay: 0.3 });
-
-    // Animar formulario
-    fadeIn(formRef.current, { delay: 0.4, duration: 0.5 });
-  }, [prefersReducedMotion]);
-
-  // Animar errores
-  useEffect(() => {
-    if (error && errorRef.current && !prefersReducedMotion) {
-      shake(errorRef.current);
-    }
-  }, [error, prefersReducedMotion]);
-
-  // Animar mensaje de éxito post-registro
-  useEffect(() => {
-    if (justRegistered && successRef.current && !prefersReducedMotion) {
-      slideUp(successRef.current, { duration: 0.4 });
-    }
-  }, [justRegistered, prefersReducedMotion]);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
     if (error) setError('');
-  };
-
-  const handleTogglePassword = () => {
-    setShowPass(!showPass);
-    if (!prefersReducedMotion && toggleRef.current) {
-      rotate(toggleRef.current, { degrees: 180, duration: 0.3 });
-    }
   };
 
   const handleSubmit = async (e) => {
@@ -91,103 +55,164 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="auth-page animated-gradient-bg">
-      <div className="auth-card" ref={cardRef}>
-        {/* Logo */}
-        <div className="auth-logo" style={{ marginBottom: 'var(--space-6)' }} ref={logoRef}>
-          <img
-            src={theme === 'dark' ? chapelLogoDark : chapelLogoLight}
-            alt="Sumac Sonqo - Nuestra Señora de la Solidaridad"
-            className="login-logo"
-          />
-          <h1 className="auth-logo-title">Sumac Sonqo</h1>
-          <p className="auth-logo-subtitle">Bienvenido de nuevo a la comunidad</p>
-        </div>
+    <div className="auth-page">
+      <OrganicBackground variant="soft" />
 
-        {/* Banner post-registro */}
-        {justRegistered && (
-          <div className="alert alert-success" style={{ marginBottom: 'var(--space-5)' }} ref={successRef}>
-            <CheckCircle size={18} />
-            <span>¡Registro exitoso! Ahora inicia sesión para unirte a la comunidad.</span>
-          </div>
-        )}
-
-
-
-        {/* Error */}
-        {error && (
-          <div className="alert alert-error" style={{ marginBottom: 'var(--space-5)' }} ref={errorRef}>
-            <AlertCircle size={18} />
-            <span>{error}</span>
-          </div>
-        )}
-
-        {/* Formulario */}
-        <form className="auth-form" onSubmit={handleSubmit} noValidate ref={formRef}>
-          <div className="form-group">
-            <label className="form-label" htmlFor="email">Correo electrónico</label>
-            <div style={{ position: 'relative' }}>
-              <Mail size={18} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-light)' }} />
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                placeholder="tu@email.com"
-                className={`form-input${error ? ' error' : ''}`}
-                style={{ paddingLeft: '42px' }}
-                value={form.email}
-                onChange={handleChange}
-                disabled={loading}
-              />
-            </div>
-          </div>
-
-          <div className="form-group">
-            <label className="form-label" htmlFor="password">Contraseña</label>
-            <div style={{ position: 'relative' }}>
-              <Lock size={18} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-light)' }} />
-              <input
-                id="password"
-                name="password"
-                type={showPass ? 'text' : 'password'}
-                autoComplete="current-password"
-                placeholder="Tu contraseña"
-                className={`form-input${error ? ' error' : ''}`}
-                style={{ paddingLeft: '42px', paddingRight: '42px' }}
-                value={form.password}
-                onChange={handleChange}
-                disabled={loading}
-              />
-              <button
-                type="button"
-                onClick={handleTogglePassword}
-                style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--color-text-light)', padding: '4px', cursor: 'pointer' }}
-                aria-label={showPass ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                ref={toggleRef}
-              >
-                {showPass ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            id="login-submit"
-            className="btn btn-primary btn-full btn-lg"
-            disabled={loading}
+      <motion.div
+        className="auth-shell"
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: 'easeOut' }}
+      >
+        {/* Panel de marca (desktop) */}
+        <div className="auth-brand" aria-hidden="true">
+          <motion.div
+            className="auth-brand-heart"
+            animate={prefersReducedMotion ? undefined : { rotate: [0, -4, 3, 0] }}
+            transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
           >
-            {loading ? (
-              <><div className="spinner spinner-sm" style={{ borderColor: 'rgba(255,255,255,0.3)', borderTopColor: '#fff' }} /> Iniciando sesión...</>
-            ) : 'Iniciar Sesión'}
-          </button>
-        </form>
-
-        <div className="auth-footer">
-          ¿Aún no tienes cuenta?{' '}
-          <Link to="/registro">Únete a la comunidad</Link>
+            <AndeanHeart size={56} variant="duotone" />
+          </motion.div>
+          <h2 className="auth-brand-title">
+            La comunidad que <em>late junta</em>
+          </h2>
+          <p className="auth-brand-subtitle">
+            Tu espacio para encontrarnos, crecer y compartir la fe en comunidad.
+          </p>
+          <div className="auth-brand-features">
+            {brandFeatures.map((f, i) => (
+              <motion.div
+                key={i}
+                className="auth-brand-feature"
+                initial={prefersReducedMotion ? false : { opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.3 + i * 0.12, duration: 0.35 }}
+              >
+                <span className="auth-brand-feature-dot">{f.icon}</span>
+                {f.text}
+              </motion.div>
+            ))}
+          </div>
         </div>
-      </div>
+
+        {/* Tarjeta del formulario */}
+        <motion.div
+          className="auth-card"
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 32, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.45, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <div className="auth-logo">
+            <img
+              src={theme === 'dark' ? chapelLogoDark : chapelLogoLight}
+              alt="Capilla Sumac Sonqo"
+              className="login-logo"
+            />
+            <h1 className="auth-logo-title">Sumac Sonqo</h1>
+            <p className="auth-logo-subtitle">Bienvenido de nuevo a la comunidad</p>
+          </div>
+
+          {/* Banner post-registro */}
+          {justRegistered && (
+            <motion.div
+              className="alert alert-success"
+              style={{ marginBottom: 'var(--space-5)' }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+            >
+              <CheckCircle size={18} />
+              <span>¡Registro exitoso! Ahora inicia sesión para unirte a la comunidad.</span>
+            </motion.div>
+          )}
+
+          {/* Error */}
+          {error && (
+            <motion.div
+              className="alert alert-error"
+              style={{ marginBottom: 'var(--space-5)' }}
+              initial={prefersReducedMotion ? false : { opacity: 0, x: 0 }}
+              animate={{ opacity: 1, x: [0, -8, 8, -5, 5, 0] }}
+              transition={{ duration: 0.4 }}
+              role="alert"
+            >
+              <AlertCircle size={18} />
+              <span>{error}</span>
+            </motion.div>
+          )}
+
+          {/* Formulario */}
+          <form className="auth-form" onSubmit={handleSubmit} noValidate>
+            <div className="form-group">
+              <label className="form-label" htmlFor="email">Correo electrónico</label>
+              <div style={{ position: 'relative' }}>
+                <Mail size={18} className="input-icon" aria-hidden="true" />
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="tu@email.com"
+                  className={`form-input input-with-icon${error ? ' error' : ''}`}
+                  value={form.email}
+                  onChange={handleChange}
+                  disabled={loading}
+                />
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label" htmlFor="password">Contraseña</label>
+              <div style={{ position: 'relative' }}>
+                <Lock size={18} className="input-icon" aria-hidden="true" />
+                <input
+                  id="password"
+                  name="password"
+                  type={showPass ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  placeholder="Tu contraseña"
+                  className={`form-input input-with-icon${error ? ' error' : ''}`}
+                  style={{ paddingRight: '48px' }}
+                  value={form.password}
+                  onChange={handleChange}
+                  disabled={loading}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPass(!showPass)}
+                  className="input-password-toggle"
+                  aria-label={showPass ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                >
+                  <motion.span
+                    animate={{ rotate: showPass ? 180 : 0 }}
+                    transition={{ duration: 0.25 }}
+                    style={{ display: 'flex' }}
+                  >
+                    {showPass ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </motion.span>
+                </button>
+              </div>
+            </div>
+
+            <motion.button
+              type="submit"
+              id="login-submit"
+              className="btn btn-primary btn-full btn-lg"
+              disabled={loading}
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+            >
+              {loading ? (
+                <><div className="spinner spinner-sm" style={{ borderColor: 'rgba(255,255,255,0.3)', borderTopColor: '#fff' }} /> Iniciando sesión...</>
+              ) : 'Iniciar Sesión'}
+            </motion.button>
+          </form>
+
+          <div className="auth-footer">
+            ¿Aún no tienes cuenta?{' '}
+            <Link to="/registro">Únete a la comunidad</Link>
+          </div>
+        </motion.div>
+      </motion.div>
     </div>
   );
 }
+

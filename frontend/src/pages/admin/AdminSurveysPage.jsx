@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Plus, BarChart2, Eye, EyeOff, Trash2, Edit } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import LoadingSpinner from '../../components/common/LoadingSpinner';
+import { SkeletonList } from '../../components/common/Skeleton';
 import SurveyForm from '../../components/admin/SurveyForm';
 import { getSurveys } from '../../api/surveys';
 import { createSurvey, updateSurvey, updateSurveyStatus, deleteSurvey } from '../../api/admin';
@@ -92,11 +92,7 @@ export default function AdminSurveysPage() {
   };
 
   if (loading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
-        <LoadingSpinner />
-      </div>
-    );
+    return <SkeletonList rows={5} />;
   }
 
   return (

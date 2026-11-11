@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Users, UserCheck, UserX, Shield, User as UserIcon, AlertCircle } from 'lucide-react';
-import LoadingSpinner from '../../components/common/LoadingSpinner';
+import { SkeletonList } from '../../components/common/Skeleton';
 import RoleBadge from '../../components/common/RoleBadge';
 import { getAllUsers, updateUserRole, updateUserStatus } from '../../api/admin';
 
@@ -76,11 +76,7 @@ export default function AdminUsersPage() {
   };
 
   if (loading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
-        <LoadingSpinner />
-      </div>
-    );
+    return <SkeletonList rows={5} />;
   }
 
   return (

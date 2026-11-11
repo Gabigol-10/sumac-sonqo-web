@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { BookOpen, Send, User, Lock, CheckCircle, AlertCircle } from 'lucide-react';
-import LoadingSpinner from '../../components/common/LoadingSpinner';
+import { SkeletonList } from '../../components/common/Skeleton';
 import { getEncounters } from '../../api/encounters';
 import { getReflectionsByEncounter, createReflection } from '../../api/reflections';
 
@@ -89,11 +89,7 @@ export default function ReflectionsPage() {
   };
 
   if (loading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
-        <LoadingSpinner />
-      </div>
-    );
+    return <SkeletonList rows={5} />;
   }
 
   const selectedEncounter = encounters.find(e => e.id === parseInt(selectedEncounterId));
@@ -200,9 +196,7 @@ export default function ReflectionsPage() {
               </div>
               <div className="card-body">
                 {loadingReflections ? (
-                  <div style={{ display: 'flex', justifyContent: 'center', padding: 'var(--space-8)' }}>
-                    <LoadingSpinner />
-                  </div>
+                  <SkeletonList rows={2} compact />
                 ) : reflections.length === 0 ? (
                   <p style={{ textAlign: 'center', color: 'var(--color-text-muted)', padding: 'var(--space-8)' }}>
                     No hay reflexiones publicadas para este encuentro aún

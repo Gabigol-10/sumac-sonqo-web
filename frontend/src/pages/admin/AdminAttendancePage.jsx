@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CheckCircle, XCircle, Clock, User } from 'lucide-react';
-import LoadingSpinner from '../../components/common/LoadingSpinner';
+import { SkeletonList } from '../../components/common/Skeleton';
 import { getEncounters } from '../../api/encounters';
 import { getEncounterAttendance, updateAttendance } from '../../api/admin';
 
@@ -92,11 +92,7 @@ export default function AdminAttendancePage() {
   } : null;
 
   if (loading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
-        <LoadingSpinner />
-      </div>
-    );
+    return <SkeletonList rows={5} />;
   }
 
   return (
@@ -133,9 +129,7 @@ export default function AdminAttendancePage() {
           </div>
         </div>
       ) : loadingAttendance ? (
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '300px' }}>
-          <LoadingSpinner />
-        </div>
+        <SkeletonList rows={5} />
       ) : (
         <>
           {/* Estadísticas */}

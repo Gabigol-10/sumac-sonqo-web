@@ -1,17 +1,22 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Calendar, MapPin, Clock, ArrowLeft, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
-import LoadingSpinner from '../../components/common/LoadingSpinner';
+import { motion, useReducedMotion } from 'motion/react';
+import { SkeletonHero, SkeletonCard } from '../../components/common/Skeleton';
+import FeedbackBurst from '../../components/common/FeedbackBurst';
 import { getEncounterById, updateMyAttendance } from '../../api/encounters';
 
 export default function EncounterDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  
+
   const [encounter, setEncounter] = useState(null);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const [message, setMessage] = useState(null);
+  const [burst, setBurst] = useState(false);
+
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     loadEncounter();
@@ -33,6 +38,10 @@ export default function EncounterDetailPage() {
       setUpdating(true);
       await updateMyAttendance(id, status);
       setMessage({ type: 'success', text: status === 'CONFIRMED' ? '¡Asistencia confirmada!' : 'Confirmación cancelada' });
+      if (status === 'CONFIRMED') {
+        setBurst(true);
+        setTimeout(() => setBurst(false), 1600);
+      }
       await loadEncounter(); // Recargar para actualizar el estado
     } catch (error) {
       setMessage({ type: 'error', text: error.response?.data?.detail || 'Error actualizando asistencia' });
@@ -44,9 +53,10 @@ export default function EncounterDetailPage() {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
-        <LoadingSpinner />
-      </div>
+      <>
+        <SkeletonHero />
+        <SkeletonCard lines={4} />
+      </>
     );
   }
 
@@ -65,63 +75,74 @@ export default function EncounterDetailPage() {
   }
 
   const isPast = new Date(encounter.date) < new Date();
-  const myAttendance = encounter.my_attendance;
-  const isConfirmed = myAttendance?.status === 'CONFIRMED';
+  const isConfirmed = encounter.my_attendance?.status === 'CONFIRMED';
 
   return (
     <>
-      <button 
-        onClick={() => navigate('/encuentros')} 
+      <button
+        onClick={() => navigate('/encuentros')}
         className="btn btn-ghost"
-        style={{ marginBottom: 'var(--space-4)' }}
+        style={{ marginBottom: 'var(--space-4)', minHeight: 44 }}
       >
         <ArrowLeft size={16} /> Volver
       </button>
 
+      <FeedbackBurst show={burst} message="¡Asistencia confirmada!" />
+
       {message && (
-        <div className={`alert alert-${message.type}`} style={{ marginBottom: 'var(--space-4)' }}>
+        <motion.div
+          className={`alert alert-${message.type}`}
+          style={{ marginBottom: 'var(--space-4)' }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          role="status"
+        >
           {message.type === 'success' ? <CheckCircle size={18} /> : <AlertCircle size={18} />}
           <span>{message.text}</span>
-        </div>
+        </motion.div>
       )}
 
-      <div className="card" style={{ marginBottom: 'var(--space-6)', background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))', color: 'white', border: 'none' }}>
-        <div className="card-body">
-          {isPast && (
-            <span style={{ 
-              display: 'inline-block',
-              fontSize: 'var(--text-xs)', 
-              fontWeight: 700,
-              background: 'rgba(255,255,255,0.2)',
-              padding: '4px var(--space-3)',
-              borderRadius: 'var(--radius-md)',
-              marginBottom: 'var(--space-3)'
-            }}>
-              ENCUENTRO PASADO
-            </span>
-          )}
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 'var(--text-3xl)', fontWeight: 800, marginBottom: 'var(--space-2)' }}>
-            {encounter.title}
-          </h1>
-          <p style={{ fontSize: 'var(--text-xl)', fontWeight: 600, opacity: 0.9, marginBottom: 'var(--space-6)' }}>
-            {encounter.theme}
-          </p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', fontSize: 'var(--text-base)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-              <Calendar size={20} />
-              <span>{new Date(encounter.date).toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-              <Clock size={20} />
-              <span>{encounter.time}</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-              <MapPin size={20} />
-              <span>{encounter.location}</span>
-            </div>
-          </div>
+      <motion.div
+        className="hero-card"
+        style={{ marginBottom: 'var(--space-6)' }}
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: 'easeOut' }}
+      >
+        {isPast && (
+          <span style={{
+            display: 'inline-block',
+            fontSize: 'var(--text-xs)',
+            fontWeight: 700,
+            background: 'rgba(255,255,255,0.2)',
+            padding: '4px var(--space-3)',
+            borderRadius: 'var(--radius-md)',
+            marginBottom: 'var(--space-3)'
+          }}>
+            ENCUENTRO PASADO
+          </span>
+        )}
+        <h1 className="hero-card-title" style={{ fontSize: 'var(--text-3xl)' }}>
+          {encounter.title}
+        </h1>
+        <p style={{ fontSize: 'var(--text-lg)', fontWeight: 600, opacity: 0.92, marginBottom: 'var(--space-6)' }}>
+          {encounter.theme}
+        </p>
+        <div className="hero-card-meta" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--space-3)', fontSize: 'var(--text-base)' }}>
+          <span>
+            <Calendar size={20} aria-hidden="true" />
+            {new Date(encounter.date).toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+          </span>
+          <span>
+            <Clock size={20} aria-hidden="true" />
+            {encounter.time}
+          </span>
+          <span>
+            <MapPin size={20} aria-hidden="true" />
+            {encounter.location}
+          </span>
         </div>
-      </div>
+      </motion.div>
 
       {encounter.description && (
         <div className="card" style={{ marginBottom: 'var(--space-6)' }}>
@@ -146,20 +167,25 @@ export default function EncounterDetailPage() {
           <div className="card-body">
             {isConfirmed ? (
               <>
-                <div style={{ 
-                  padding: 'var(--space-4)', 
-                  background: 'var(--color-success-soft)', 
-                  borderRadius: 'var(--radius-md)',
-                  border: '2px solid var(--color-success)',
-                  marginBottom: 'var(--space-4)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 'var(--space-2)'
-                }}>
-                  <CheckCircle size={20} style={{ color: 'var(--color-success)' }} />
+                <motion.div
+                  style={{
+                    padding: 'var(--space-4)',
+                    background: 'var(--color-success-soft)',
+                    borderRadius: 'var(--radius-md)',
+                    border: '2px solid var(--color-success)',
+                    marginBottom: 'var(--space-4)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 'var(--space-2)'
+                  }}
+                  initial={prefersReducedMotion ? false : { scale: 0.96, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 18 }}
+                >
+                  <CheckCircle size={20} style={{ color: 'var(--color-success)' }} aria-hidden="true" />
                   <span style={{ color: 'var(--color-success)', fontWeight: 600 }}>Has confirmado tu asistencia a este encuentro</span>
-                </div>
-                <button 
+                </motion.div>
+                <button
                   onClick={() => handleAttendance('PENDING')}
                   disabled={updating}
                   className="btn btn-secondary"
@@ -172,13 +198,14 @@ export default function EncounterDetailPage() {
                 <p style={{ color: 'var(--color-text-muted)', marginBottom: 'var(--space-4)' }}>
                   ¿Asistirás a este encuentro? Confirma tu presencia para que podamos organizar mejor.
                 </p>
-                <button 
+                <motion.button
                   onClick={() => handleAttendance('CONFIRMED')}
                   disabled={updating}
-                  className="btn btn-primary"
+                  className="btn btn-primary btn-lg"
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
                 >
                   {updating ? <><div className="spinner spinner-sm" style={{ borderColor: 'rgba(255,255,255,0.3)', borderTopColor: '#fff' }} /> Confirmando...</> : <><CheckCircle size={16} /> Confirmar Asistencia</>}
-                </button>
+                </motion.button>
               </>
             )}
           </div>

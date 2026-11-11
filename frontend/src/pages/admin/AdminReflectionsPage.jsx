@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { BookOpen, Check, X, Eye, EyeOff } from 'lucide-react';
-import LoadingSpinner from '../../components/common/LoadingSpinner';
+import { SkeletonList } from '../../components/common/Skeleton';
 import { getAllReflections, approveReflection } from '../../api/admin';
 
 export default function AdminReflectionsPage() {
@@ -53,11 +53,7 @@ export default function AdminReflectionsPage() {
   };
 
   if (loading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
-        <LoadingSpinner />
-      </div>
-    );
+    return <SkeletonList rows={5} />;
   }
 
   return (

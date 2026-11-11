@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Plus, ClipboardList, Edit, Trash2, Users } from 'lucide-react';
-import LoadingSpinner from '../../components/common/LoadingSpinner';
+import { SkeletonList } from '../../components/common/Skeleton';
 import ActivityForm from '../../components/admin/ActivityForm';
 import { getActivities } from '../../api/activities';
 import { getEncounters } from '../../api/encounters';
@@ -123,11 +123,7 @@ export default function AdminActivitiesPage() {
   };
 
   if (loading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
-        <LoadingSpinner />
-      </div>
-    );
+    return <SkeletonList rows={5} />;
   }
 
   return (

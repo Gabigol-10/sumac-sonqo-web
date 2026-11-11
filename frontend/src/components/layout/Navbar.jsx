@@ -1,11 +1,10 @@
 import { LogOut, Moon, Sun } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { motion, useReducedMotion } from 'motion/react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../hooks/useTheme';
-import { useReducedMotion } from '../../hooks/useReducedMotion';
 import RoleBadge from '../common/RoleBadge';
-import { useRef, useEffect } from 'react';
-import { rotate, pulse } from '../../utils/gsap';
+import AndeanHeart from '../common/AndeanHeart';
 
 function getInitials(user) {
   if (!user) return '?';
@@ -18,47 +17,22 @@ export default function Navbar() {
   const navigate = useNavigate();
   const prefersReducedMotion = useReducedMotion();
 
-  const themeButtonRef = useRef(null);
-  const heartRef = useRef(null);
-  const avatarRef = useRef(null);
-
-  const handleThemeToggle = () => {
-    if (!prefersReducedMotion && themeButtonRef.current) {
-      rotate(themeButtonRef.current, { 
-        degrees: theme === 'light' ? 180 : -180,
-        duration: 0.4,
-        ease: 'back.out(1.5)'
-      });
-    }
-    toggleTheme();
-  };
-
   const handleAvatarClick = () => {
-    if (!prefersReducedMotion && avatarRef.current) {
-      pulse(avatarRef.current, { scale: 1.1, duration: 0.2 });
-    }
     navigate('/perfil');
   };
-
-  // Hover en heart logo
-  useEffect(() => {
-    if (!heartRef.current || prefersReducedMotion) return;
-
-    const heart = heartRef.current;
-
-    const handleMouseEnter = () => {
-      pulse(heart, { scale: 1.15, duration: 0.3, repeat: 0 });
-    };
-
-    heart.addEventListener('mouseenter', handleMouseEnter);
-    return () => heart.removeEventListener('mouseenter', handleMouseEnter);
-  }, [prefersReducedMotion]);
 
   return (
     <nav className="navbar">
       {/* Logo / Marca */}
       <div className="navbar-brand">
-        <span className="navbar-heart" ref={heartRef}>❤️</span>
+        <motion.span
+          className="navbar-heart"
+          whileHover={prefersReducedMotion ? undefined : { scale: 1.15 }}
+          whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+          style={{ display: 'flex' }}
+        >
+          <AndeanHeart size={30} variant="solid" animated />
+        </motion.span>
         Sumac Sonqo
       </div>
 
@@ -66,18 +40,24 @@ export default function Navbar() {
       {user && (
         <div className="navbar-user">
           {/* Toggle tema - alterna entre Claro y Oscuro */}
-          <button
+          <motion.button
             className="btn btn-ghost btn-sm"
-            onClick={handleThemeToggle}
+            onClick={toggleTheme}
             title={theme === 'light' ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'}
             aria-label={theme === 'light' ? 'Activar modo oscuro' : 'Activar modo claro'}
-            ref={themeButtonRef}
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.9 }}
           >
-            {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
-          </button>
+            <motion.span
+              animate={{ rotate: theme === 'light' ? 0 : 180 }}
+              transition={{ duration: 0.35, ease: 'easeOut' }}
+              style={{ display: 'flex' }}
+            >
+              {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+            </motion.span>
+          </motion.button>
 
           {/* Nombre + badge de rol — oculto en mobile muy pequeño */}
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }} className="navbar-user-info">
             <span style={{ fontSize: 'var(--text-sm)', fontWeight: 600, fontFamily: 'var(--font-heading)' }}>
               {user.first_name} {user.last_name}
             </span>
@@ -85,25 +65,27 @@ export default function Navbar() {
           </div>
 
           {/* Avatar */}
-          <button
+          <motion.button
             className="user-avatar"
             onClick={handleAvatarClick}
             title="Ver perfil"
             aria-label="Ir a mi perfil"
-            ref={avatarRef}
+            whileHover={prefersReducedMotion ? undefined : { scale: 1.08 }}
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
           >
             {getInitials(user)}
-          </button>
+          </motion.button>
 
           {/* Logout */}
-          <button
+          <motion.button
             className="btn btn-ghost btn-sm"
             onClick={logout}
             title="Cerrar sesión"
             aria-label="Cerrar sesión"
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.9 }}
           >
             <LogOut size={18} />
-          </button>
+          </motion.button>
         </div>
       )}
     </nav>

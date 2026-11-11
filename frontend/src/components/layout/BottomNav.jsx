@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Calendar, ClipboardList, MessageSquare, User } from 'lucide-react';
+import { motion } from 'motion/react';
+import { LayoutDashboard, Calendar, ClipboardList, MessageSquare, User, BookOpen } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 const participantItems = [
@@ -13,9 +14,9 @@ const participantItems = [
 const adminItems = [
   { to: '/dashboard',           icon: <LayoutDashboard size={22} />, label: 'Dashboard'  },
   { to: '/admin/encuentros',    icon: <Calendar size={22} />,        label: 'Encuentros' },
-  { to: '/admin/participantes', icon: <User size={22} />,            label: 'Usuarios'   },
+  { to: '/admin/usuarios',      icon: <User size={22} />,            label: 'Usuarios'   },
   { to: '/admin/comunidad',     icon: <MessageSquare size={22} />,   label: 'Comunidad'  },
-  { to: '/perfil',              icon: <User size={22} />,            label: 'Perfil'     },
+  { to: '/perfil',              icon: <BookOpen size={22} />,        label: 'Perfil'     },
 ];
 
 export default function BottomNav() {
@@ -32,8 +33,25 @@ export default function BottomNav() {
             `bottom-nav-item${isActive ? ' active' : ''}`
           }
         >
-          {icon}
-          <span>{label}</span>
+          {({ isActive }) => (
+            <>
+              <motion.span
+                className="bottom-nav-indicator"
+                layout
+                animate={isActive ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
+                transition={{ duration: 0.25, ease: 'easeOut' }}
+                style={{ display: 'block' }}
+              />
+              <motion.span
+                animate={isActive ? { y: -2, scale: 1.08 } : { y: 0, scale: 1 }}
+                transition={{ duration: 0.25, ease: 'easeOut' }}
+                style={{ display: 'flex' }}
+              >
+                {icon}
+              </motion.span>
+              <span>{label}</span>
+            </>
+          )}
         </NavLink>
       ))}
     </nav>

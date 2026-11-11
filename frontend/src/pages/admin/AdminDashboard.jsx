@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Users, UserCheck, Calendar, CheckCircle, ClipboardList, BarChart2, MessageSquare, AlertCircle } from 'lucide-react';
-import LoadingSpinner from '../../components/common/LoadingSpinner';
+import { DashboardSkeleton } from '../../components/common/Skeleton';
 import StatCard from '../../components/admin/StatCard';
 import { getAdminStats } from '../../api/admin';
 
@@ -27,11 +27,7 @@ export default function AdminDashboard() {
   };
 
   if (loading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
-        <LoadingSpinner />
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   if (error) {

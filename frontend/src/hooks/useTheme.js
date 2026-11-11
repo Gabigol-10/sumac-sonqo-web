@@ -2,9 +2,11 @@ import { useState, useEffect } from 'react';
 
 export function useTheme() {
   // Estados: 'light' | 'dark'
+  // Prioridad: preferencia guardada > preferencia del sistema > claro
   const [theme, setTheme] = useState(() => {
     const saved = localStorage.getItem('theme');
-    return saved || 'light';
+    if (saved === 'light' || saved === 'dark') return saved;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   });
 
   useEffect(() => {
