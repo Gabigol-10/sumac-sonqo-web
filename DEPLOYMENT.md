@@ -49,18 +49,28 @@ Esta guía lleva la aplicación a producción usando servicios gratuitos:
    - `COOKIE_SAMESITE=none`
 4. Crear la base de datos: **New → PostgreSQL** y copiar su *Internal Database URL*.
 
-### 2.1 Crear el primer administrador
+### 2.1 Definir el código de administradores
 
-Con la base de datos vacía, crea el admin inicial desde la **Shell** del
-servicio en Render (pestaña "Shell" del web service):
+En Render → servicio `sumac-sonqo-api` → **Environment**, completa también:
 
-```bash
-python create_admin.py Nombre Apellido admin@tucapilla.org UnaClaveSegura123
-```
+- `ADMIN_REGISTRATION_CODE = un-codigo-que-solo-tu-sabas`
+  (es el que permite crear cuentas de ADMIN desde la página de registro;
+  compártelo solo con los coordinadores del grupo)
+
+Con la base de datos vacía, cualquier persona puede registrarse como
+participante desde la app. El primer administrador tiene dos caminos:
+
+- **Opción A (recomendada):** registrarse en la app normalmente marcando
+  "Soy coordinador/a" e ingresando el código de arriba.
+- **Opción B:** crearlo desde la **Shell** del servicio en Render:
+
+  ```bash
+  python create_admin.py Nombre Apellido admin@tucapilla.org UnaClaveSegura123
+  ```
 
 > Este script NO borra datos (a diferencia de `seed.py`, que solo funciona en
-> desarrollo). El registro público desde la app crea participantes normales;
-> los admins se promueven desde el panel de administración.
+> desarrollo). Los demás admins también pueden promoverse desde el panel de
+> administración (Gestión de Usuarios).
 
 ---
 
