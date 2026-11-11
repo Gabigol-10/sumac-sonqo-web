@@ -58,8 +58,8 @@ def login(response: Response, user_in: UserLogin, db: Session = Depends(get_db))
     )
 
     # Set HTTPOnly Cookie
-    # SameSite "lax" works well in most local development environments and keeps CSRF low.
-    # In production with HTTPS, secure=True should be passed.
+    # SameSite configurable via COOKIE_SAMESITE: "lax" (mismo sitio) o "none"
+    # (frontend y backend en dominios distintos, requiere HTTPS).
     is_secure = settings.ENVIRONMENT == "production"
     response.set_cookie(
         key="access_token",
@@ -67,7 +67,7 @@ def login(response: Response, user_in: UserLogin, db: Session = Depends(get_db))
         httponly=True,
         max_age=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         expires=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-        samesite="lax",
+        samesite=settings.COOKIE_SAMESITE,
         secure=is_secure
     )
 
@@ -77,7 +77,7 @@ def login(response: Response, user_in: UserLogin, db: Session = Depends(get_db))
 def logout(response: Response):
     response.delete_cookie(
         key="access_token",
-        samesite="lax",
+        samesite=settings.COOKIE_SAMESITE,
         secure=settings.ENVIRONMENT == "production"
     )
     return {"message": "Sesión cerrada"}
